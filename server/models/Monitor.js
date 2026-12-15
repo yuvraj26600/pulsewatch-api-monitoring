@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { validateUrl } from "../utils/validateUrl.js";
 
 const monitorSchema = new mongoose.Schema(
   {
@@ -12,6 +13,10 @@ const monitorSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      validate: {
+        validator: validateUrl,
+        message: "URL must be a valid HTTP or HTTPS URL",
+      },
     },
 
     interval: {

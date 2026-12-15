@@ -9,7 +9,7 @@ const testDatabase = async () => {
     await connectDB();
 
     const monitor = await Monitor.create({
-      name: "PulseWatch Test Monitor",
+      name: "Invalid URL Test",
       url: "https://example.com/health",
       interval: 60,
     });

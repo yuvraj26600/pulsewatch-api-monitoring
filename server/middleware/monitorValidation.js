@@ -1,3 +1,5 @@
+import { validateUrl } from "../utils/validateUrl.js";
+
 export const validateCreateMonitor = (req, res, next) => {
   const body = req.body;
 
@@ -22,10 +24,10 @@ export const validateCreateMonitor = (req, res, next) => {
     });
   }
 
-  if (typeof body.url !== "string" || !body.url.trim()) {
+  if (!validateUrl(body.url)) {
     return res.status(400).json({
       success: false,
-      message: "URL is required",
+      message: "URL must be a valid HTTP or HTTPS URL",
     });
   }
 
@@ -81,13 +83,10 @@ export const validateUpdateMonitor = (req, res, next) => {
     });
   }
 
-  if (
-    Object.hasOwn(body, "url") &&
-    (typeof body.url !== "string" || !body.url.trim())
-  ) {
+  if (Object.hasOwn(body, "url") && !validateUrl(body.url)) {
     return res.status(400).json({
       success: false,
-      message: "Valid URL is required",
+      message: "URL must be a valid HTTP or HTTPS URL",
     });
   }
 
