@@ -1,247 +1,103 @@
 import Monitor from "../models/Monitor.js";
 
 export const createMonitor = async (req, res) => {
-  try {
-    const { name, url, interval } = req.body ?? {};
-    if (
-      typeof name !== "string" ||
-      !name.trim() ||
-      typeof url !== "string" ||
-      !url.trim()
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Name and URL are required",
-      });
-    }
+  const { name, url, interval } = req.body ?? {};
 
-    if (!Number.isInteger(interval) || interval <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Interval must be a positive integer",
-      });
-    }
+  const monitor = await Monitor.create({
+    name,
+    url,
+    interval,
+  });
 
-    const monitor = await Monitor.create({
-      name: name.trim(),
-      url: url.trim(),
-      interval,
-    });
-
-    return res.status(201).json({
-      success: true,
-      data: monitor,
-    });
-  } catch (error) {
-    console.error("Error updating monitor:", error);
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
-  }
+  return res.status(201).json({
+    success: true,
+    data: monitor,
+  });
 };
 
 export const getAllMonitors = async (req, res) => {
-  try {
-    const monitors = await Monitor.find();
-    return res.status(200).json({
-      success: true,
-      count: monitors.length,
-      data: monitors,
-    });
-  } catch (error) {
-    console.error("Error fetching monitors:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
-  }
+  const monitors = await Monitor.find();
+  return res.status(200).json({
+    success: true,
+    count: monitors.length,
+    data: monitors,
+  });
 };
 
 export const getMonitorById = async (req, res) => {
-  try {
-    const id = req.params.id;
+  const id = req.params.id;
 
-    const monitor = await Monitor.findById(id);
+  const monitor = await Monitor.findById(id);
 
-    if (monitor === null) {
-      return res.status(404).json({
-        success: false,
-        message: "Monitor not found for this id",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      data: monitor,
-    });
-  } catch (error) {
-    console.error("Error updating monitor:", error);
-
-    if (error.name === "CastError") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid monitor ID",
-      });
-    }
-    return res.status(500).json({
+  if (monitor === null) {
+    return res.status(404).json({
       success: false,
-      message: "Internal Server Error",
+      message: "Monitor not found for this id",
     });
   }
+
+  return res.status(200).json({
+    success: true,
+    data: monitor,
+  });
 };
 
 export const deleteMonitorById = async (req, res) => {
-  try {
-    const id = req.params.id;
+  const id = req.params.id;
 
-    const deletedMonitor = await Monitor.findByIdAndDelete(id);
+  const deletedMonitor = await Monitor.findByIdAndDelete(id);
 
-    if (deletedMonitor === null) {
-      return res.status(404).json({
-        success: false,
-        message: "Not found",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: "Deleted Successfully",
-      data: deletedMonitor,
-    });
-  } catch (error) {
-    console.error("Error updating monitor:", error);
-
-    if (error.name === "CastError") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid monitor id",
-      });
-    }
-    return res.status(500).json({
+  if (deletedMonitor === null) {
+    return res.status(404).json({
       success: false,
-      message: "Internal Server Error",
+      message: "Not found",
     });
   }
+
+  return res.status(200).json({
+    success: true,
+    message: "Deleted Successfully",
+    data: deletedMonitor,
+  });
 };
 
 export const updateMonitorById = async (req, res) => {
-  try {
-    const id = req.params.id;
-    const body = req.body;
+  const id = req.params.id;
+  const body = req.body;
 
-    if (body === null || typeof body !== "object" || Array.isArray(body)) {
-      return res.status(400).json({
-        success: false,
-        message: "Request body must be a JSON object",
-      });
-    }
+  const updates = {};
 
-    if (Object.keys(body).length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Nothing to update",
-      });
-    }
+  if (Object.hasOwn(body, "name")) {
+    updates.name = body.name;
+  }
 
-    const allowedFields = ["name", "url", "interval"];
+  if (Object.hasOwn(body, "url")) {
+    updates.url = body.url;
+  }
 
-    const invalidFields = Object.keys(body).filter(
-      (field) => !allowedFields.includes(field),
-    );
+  if (Object.hasOwn(body, "interval")) {
+    updates.interval = body.interval;
+  }
 
-    if (invalidFields.length > 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Only name, url and interval can be updated",
-      });
-    }
+  const updatedMonitor = await Monitor.findByIdAndUpdate(
+    id,
+    { $set: updates },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  );
 
-    const updates = {};
-
-    if (Object.hasOwn(body, "name")) {
-      if (typeof body.name !== "string" || !body.name.trim()) {
-        return res.status(400).json({
-          success: false,
-          message: "Valid name is required",
-        });
-      }
-
-      updates.name = body.name.trim();
-    }
-
-    if (Object.hasOwn(body, "url")) {
-      if (typeof body.url !== "string" || !body.url.trim()) {
-        return res.status(400).json({
-          success: false,
-          message: "Valid URL is required",
-        });
-      }
-
-      updates.url = body.url.trim();
-    }
-
-    if (Object.hasOwn(body, "interval")) {
-      if (!Number.isInteger(body.interval) || body.interval <= 0) {
-        return res.status(400).json({
-          success: false,
-          message: "Interval must be a positive integer",
-        });
-      }
-
-      updates.interval = body.interval;
-    }
-
-    const updatedMonitor = await Monitor.findByIdAndUpdate(
-      id,
-      { $set: updates },
-      {
-        returnDocument: "after",
-        runValidators: true,
-      },
-    );
-
-    if (updatedMonitor === null) {
-      return res.status(404).json({
-        success: false,
-        message: "Monitor not found",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: "Monitor updated successfully",
-      data: updatedMonitor,
-    });
-  } catch (error) {
-    console.error("Error updating monitor:", error);
-
-    if (error.name === "CastError") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid monitor ID",
-      });
-    }
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    return res.status(500).json({
+  if (updatedMonitor === null) {
+    return res.status(404).json({
       success: false,
-      message: "Internal Server Error",
+      message: "Monitor not found",
     });
   }
+
+  return res.status(200).json({
+    success: true,
+    message: "Monitor updated successfully",
+    data: updatedMonitor,
+  });
 };

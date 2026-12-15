@@ -3,6 +3,7 @@ import express from "express";
 import connectDB from "./config/db.js";
 
 import monitorRoutes from "./routes/monitorRoutes.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -16,6 +17,8 @@ app.get("/api/health", (req, res) => {
     message: "PulseWatch server is running",
   });
 });
+
+app.use(errorHandler);
 
 const startServer = async () => {
   try {

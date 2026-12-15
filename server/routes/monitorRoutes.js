@@ -1,6 +1,11 @@
 import express from "express";
 
 import {
+  validateCreateMonitor,
+  validateUpdateMonitor,
+} from "../middleware/monitorValidation.js";
+
+import {
   createMonitor,
   getAllMonitors,
   getMonitorById,
@@ -10,13 +15,13 @@ import {
 
 const router = express.Router();
 
-router.post("/", createMonitor);
+router.post("/", validateCreateMonitor, createMonitor);
 
 router.get("/", getAllMonitors);
 
 router.get("/:id", getMonitorById);
 
-router.patch("/:id", updateMonitorById);
+router.patch("/:id", validateUpdateMonitor, updateMonitorById);
 
 router.delete("/:id", deleteMonitorById);
 
