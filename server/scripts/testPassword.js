@@ -1,15 +1,14 @@
 import { hashPassword, verifyPassword } from "../utils/password.js";
 
-const hash1 = await hashPassword("raghu12");
-console.log(hash1);
+const password = "DummyTestPassword123!";
+const wrongPassword = "WrongDummyPassword123!";
 
-const hash2 = await hashPassword("raghu12");
-console.log(hash2);
+const hash1 = await hashPassword(password);
+const hash2 = await hashPassword(password);
 
-console.log(hash1 === hash2);
+console.log("Hash generated:", typeof hash1 === "string");
+console.log("Different hashes:", hash1 !== hash2);
 
-const isValid1 = await verifyPassword("raghu12", hash1);
-console.log(isValid1);
+console.log("Correct password:", await verifyPassword(password, hash1));
 
-const isValid2 = await verifyPassword("raghu12", hash2);
-console.log(isValid2);
+console.log("Wrong password:", await verifyPassword(wrongPassword, hash1));
