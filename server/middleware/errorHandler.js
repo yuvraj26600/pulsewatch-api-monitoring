@@ -19,6 +19,13 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
+  if (err.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: "Email is already registered",
+    });
+  }
+
   return res.status(500).json({
     success: false,
     message: "Internal Server Error",

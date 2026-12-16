@@ -11,7 +11,7 @@ const testDatabase = async () => {
 
     const user = await User.create({
       name: "raghu",
-      //   email: "abc12@gmail.com",
+      email: "abcs12@gmail.com",
       passwordHash: "jasjfj3232",
     });
     // const user = await User.findOne({
@@ -24,6 +24,9 @@ const testDatabase = async () => {
     console.log("User saved successfully!");
     console.log(user);
   } catch (error) {
+    console.error(error.name);
+    console.error(error.code);
+
     console.error("Database test failed:", error.message);
     process.exitCode = 1;
   } finally {
