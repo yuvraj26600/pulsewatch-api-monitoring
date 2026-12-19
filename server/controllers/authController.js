@@ -1,5 +1,5 @@
 import User from "../models/User.js";
-import { hashPassword } from "../utils/password.js";
+import { hashPassword, verifyPassword } from "../utils/password.js";
 
 export const registerUser = async (req, res) => {
   const { name, email, password } = req.body;
@@ -19,6 +19,27 @@ export const registerUser = async (req, res) => {
       name: user.name,
       email: user.email,
       createdAt: user.createdAt,
+    },
+  });
+};
+
+export const loginUser = async (req, res) => {
+  const { email, password } = req.body;
+
+  const user = await User.findOne({ email }).select("+passwordHash");
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid email or password",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
     },
   });
 };
