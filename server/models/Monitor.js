@@ -28,11 +28,16 @@ const monitorSchema = new mongoose.Schema(
         message: "Interval must be an integer",
       },
     },
-
     status: {
       type: String,
       enum: ["UP", "DOWN", "UNKNOWN"],
       default: "UNKNOWN",
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
     },
   },
   {

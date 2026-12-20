@@ -2,11 +2,13 @@ import Monitor from "../models/Monitor.js";
 
 export const createMonitor = async (req, res) => {
   const { name, url, interval } = req.body ?? {};
+  const userId = req.user.id;
 
   const monitor = await Monitor.create({
     name,
     url,
     interval,
+    userId,
   });
 
   return res.status(201).json({
@@ -16,7 +18,7 @@ export const createMonitor = async (req, res) => {
 };
 
 export const getAllMonitors = async (req, res) => {
-  const monitors = await Monitor.find();
+  const monitors = await Monitor.find({ userId: req.user.id });
   return res.status(200).json({
     success: true,
     count: monitors.length,
@@ -27,7 +29,10 @@ export const getAllMonitors = async (req, res) => {
 export const getMonitorById = async (req, res) => {
   const id = req.params.id;
 
-  const monitor = await Monitor.findById(id);
+  const monitor = await Monitor.findOne({
+    _id: id,
+    userId: req.user.id,
+  });
 
   if (monitor === null) {
     return res.status(404).json({
@@ -45,7 +50,10 @@ export const getMonitorById = async (req, res) => {
 export const deleteMonitorById = async (req, res) => {
   const id = req.params.id;
 
-  const deletedMonitor = await Monitor.findByIdAndDelete(id);
+  const deletedMonitor = await Monitor.findOneAndDelete({
+    _id: id,
+    userId: req.user.id,
+  });
 
   if (deletedMonitor === null) {
     return res.status(404).json({
@@ -79,8 +87,8 @@ export const updateMonitorById = async (req, res) => {
     updates.interval = body.interval;
   }
 
-  const updatedMonitor = await Monitor.findByIdAndUpdate(
-    id,
+  const updatedMonitor = await Monitor.findOneAndUpdate(
+    { _id: id, userId: req.user.id },
     { $set: updates },
     {
       returnDocument: "after",

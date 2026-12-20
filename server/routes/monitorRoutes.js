@@ -1,5 +1,6 @@
 import express from "express";
 
+import { authenticate } from "../middleware/authenticate.js";
 import {
   validateCreateMonitor,
   validateUpdateMonitor,
@@ -15,14 +16,14 @@ import {
 
 const router = express.Router();
 
-router.post("/", validateCreateMonitor, createMonitor);
+router.post("/", authenticate, validateCreateMonitor, createMonitor);
 
-router.get("/", getAllMonitors);
+router.get("/", authenticate, getAllMonitors);
 
-router.get("/:id", getMonitorById);
+router.get("/:id", authenticate, getMonitorById);
 
-router.patch("/:id", validateUpdateMonitor, updateMonitorById);
+router.patch("/:id", authenticate, validateUpdateMonitor, updateMonitorById);
 
-router.delete("/:id", deleteMonitorById);
+router.delete("/:id", authenticate, deleteMonitorById);
 
 export default router;
