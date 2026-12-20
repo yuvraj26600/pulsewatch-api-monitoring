@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
+import { generateAccessToken } from "../utils/jwt.js";
 
 export const registerUser = async (req, res) => {
   const { name, email, password } = req.body;
@@ -34,12 +35,19 @@ export const loginUser = async (req, res) => {
     });
   }
 
+  const accessToken = await generateAccessToken(user._id);
+
   return res.status(200).json({
     success: true,
+    message: "Login successful",
+    accessToken: accessToken,
+    tokenType: "Bearer",
     data: {
-      id: user._id,
-      name: user.name,
-      email: user.email,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
     },
   });
 };
